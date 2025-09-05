@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid lg:grid-cols-2 gap-6">
+  <div class="card bg-base-100 shadow-xl">
+    <figure class="p-4">
+      <img src="{{ img_url }}" alt="Uploaded image" class="rounded-xl max-h-[70vh] object-contain"/>
+    </figure>
+  </div>
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title">Extracted Text</h2>
+      <textarea id="ocr-text" class="textarea textarea-bordered w-full h-[50vh]">{{ (meta.excerpt if not meta.text_length or meta.text_length < 10000 else meta.excerpt) }}</textarea>
+      <div class="flex gap-2 mt-2">
+        <button id="ocr-text-btn" class="btn" onclick="copyText('ocr-text')">Copy</button>
+        <a class="btn btn-outline" href="{{ txt_url }}" target="_blank">Download .txt</a>
+      </div>
+      <div class="text-xs text-base-content/60 mt-4">
+        <div><b>File:</b> {{ meta.filename }} ({{ meta.content_type }}, {{ meta.size }} bytes)</div>
+        <div><b>Created:</b> {{ meta.created_at }}</div>
+        <div><b>Bucket:</b> {{ bucket }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

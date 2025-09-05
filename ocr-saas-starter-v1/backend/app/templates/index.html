@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="grid lg:grid-cols-3 gap-6 items-stretch">
+  <div class="lg:col-span-1">
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title">Upload an image</h2>
+        <p class="text-sm text-base-content/70">PNG or JPEG. We will run OCR and store both the original and extracted text in your MinIO bucket.</p>
+        <form class="mt-4" action="/upload" method="post" enctype="multipart/form-data">
+          <div class="form-control">
+            <input type="file" name="file" accept="image/png,image/jpeg" class="file-input file-input-bordered w-full" required>
+          </div>
+          <button class="btn btn-primary mt-4 w-full" type="submit">Run OCR</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="lg:col-span-2">
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title">Recent OCRs</h2>
+        {% if items %}
+          <div class="grid md:grid-cols-2 gap-4 mt-2">
+            {% for m in items %}
+              <div class="card bg-base-200">
+                <div class="card-body">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="font-semibold">{{ m.filename }}</div>
+                      <div class="text-xs text-base-content/60">{{ m.created_at }}</div>
+                    </div>
+                    <a href="/item/{{ m.id }}" class="btn btn-sm">Open</a>
+                  </div>
+                  {% if m.excerpt %}
+                  <p class="mt-2 text-sm line-clamp-4">{{ m.excerpt }}</p>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-sm text-base-content/70">No items yet. Upload an image to get started.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,57 @@
+version: "3.9"
+
+services:
+  minio:
+    image: minio/minio:latest
+    container_name: ocr_minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # MinIO Console
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  setup:
+    image: minio/mc:latest
+    container_name: ocr_minio_setup
+    depends_on:
+      minio:
+        condition: service_healthy
+    env_file: .env
+    entrypoint: >
+      sh -c "
+      echo 'Waiting for MinIO...';
+      /usr/bin/mc alias set minio http://minio:9000 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD};
+      /usr/bin/mc mb -p minio/${S3_BUCKET} || true;
+      echo 'Bucket ensured: ' ${S3_BUCKET};
+      exit 0
+      "
+
+  web:
+    build: ./backend
+    container_name: ocr_web
+    env_file: .env
+    depends_on:
+      minio:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  minio_data:

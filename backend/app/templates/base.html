@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title if title else 'OCR SaaS build by HCCDA Students' }}</title>
+    <link rel="icon" href="/static/logo.svg">
+    <!-- TailwindCSS + daisyUI CDN (simple for classroom demo) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { theme: { extend: { container: { center: true }}}}
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body class="bg-base-200">
+    <div class="navbar bg-base-100 shadow">
+      <div class="container px-4">
+        <div class="flex-1">
+          <a href="/" class="flex items-center gap-2 font-bold text-xl">
+            <img src="/static/logo.svg" alt="logo" class="w-8 h-8"/>
+            OCR SaaS build by HCCDA Students
+          </a>
+        </div>
+        <div class="flex-none">
+          <a href="http://localhost:9001" target="_blank" class="btn btn-sm">MinIO Console</a>
+          <a href="https://github.com" target="_blank" class="btn btn-sm btn-outline">Docs</a>
+        </div>
+      </div>
+    </div>
+
+    <main class="container px-4 py-8">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="container px-4 pb-8 text-center text-sm text-base-content/60">
+      Built for HCCDA Tech Essentials — FastAPI · Tesseract OCR · MinIO (S3)
+    </footer>
+    <script>
+      function copyText(id){
+        const el = document.getElementById(id);
+        if (!el) return;
+        navigator.clipboard.writeText(el.value || el.innerText || el.textContent);
+        const btn = document.getElementById(id + "-btn");
+        if(btn){ btn.classList.add('btn-success'); setTimeout(()=>btn.classList.remove('btn-success'), 1000); }
+      }
+    </script>
+  </body>
+</html>
